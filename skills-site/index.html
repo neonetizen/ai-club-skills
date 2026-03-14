@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDSU AI Club — Build Cool Things with AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS
+       ============================================= */
+    :root {
+      --bg:          #e9e8e6;
+      --bg-dark:     #1c1a18;
+      --bg-raised:   #f0efed;
+      --red:         #c02132;
+      --red-dark:    #9e1a27;
+      --blue:        #2596be;
+      --text:        #1c1a18;
+      --text-muted:  #5c5855;
+      --text-faint:  #8a8784;
+      --border:      #ceccca;
+      --border-dark: #2a2825;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body:    'Outfit', system-ui, sans-serif;
+
+      --max-w:  1140px;
+      --pad:    clamp(1.25rem, 4vw, 2.5rem);
+      --sec-v:  clamp(4rem, 7vw, 6rem);
+    }
+
+    /* =============================================
+       RESET
+       ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+
+    /* =============================================
+       ACCESSIBILITY
+       ============================================= */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--red);
+      color: #fff;
+      padding: 0.5rem 1.25rem;
+      border-radius: 0 0 3px 3px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-decoration: none;
+      z-index: 9999;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 0; }
+
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* =============================================
+       LAYOUT
+       Section-level padding handles gutters.
+       .wrap just constrains max-width and centers — no extra padding.
+       ============================================= */
+    .wrap {
+      max-width: var(--max-w);
+      margin-inline: auto;
+    }
+
+    /* =============================================
+       NAVIGATION
+       ============================================= */
+    .nav {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding: 0.9rem var(--pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+    }
+
+    .nav-logo-img {
+      width: 30px;
+      height: 30px;
+      mix-blend-mode: multiply;
+      flex-shrink: 0;
+    }
+
+    .nav-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .nav-name em { font-style: normal; color: var(--red); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: 3px;
+      transition: color 150ms, background 150ms;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-links .nav-join {
+      background: var(--red);
+      color: #fff;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .nav-links .nav-join:hover { background: var(--red-dark); color: #fff; }
+
+    /* =============================================
+       HERO
+       ============================================= */
+    .hero {
+      background: var(--bg-dark);
+      color: var(--bg);
+      padding: clamp(4.5rem, 9vw, 7.5rem) var(--pad) clamp(4rem, 7vw, 6rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle dot-grid texture */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Orbital SVG watermark — echoes the club logo */
+    .hero-orbit {
+      position: absolute;
+      right: -5%;
+      top: 50%;
+      transform: translateY(-52%);
+      width: clamp(300px, 42vw, 520px);
+      height: clamp(300px, 42vw, 520px);
+      opacity: 0.05;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .hero-inner {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 3rem 5rem;
+      align-items: end;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 8vw, 6.25rem);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: var(--bg);
+    }
+    .hero-headline em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--red);
+      /* optical size: narrower, lighter feel */
+      font-variation-settings: 'opsz' 144, 'wght' 300;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding-bottom: 0.25rem;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.72;
+      color: #9c9995;
+      max-width: 38ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.8rem 1.75rem;
+      border-radius: 3px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      line-height: 1;
+      transition: background 150ms, color 150ms, transform 150ms;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-red:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: #9c9995;
+      padding-left: 0;
+      padding-right: 0;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .btn-ghost:hover { color: var(--bg); }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .stat-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--bg);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .stat-label {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #5e5c59;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* =============================================
+       SECTION SHARED TYPOGRAPHY
+       ============================================= */
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 0.6rem;
+    }
+
+    .sh {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 52ch;
+      margin-top: 0.65rem;
+    }
+
+    /* =============================================
+       WHAT WE DO
+       ============================================= */
+    .events {
+      padding: var(--sec-v) var(--pad);
+      border-top: 1px solid var(--border);
+      /* .wrap inside is max-width only; section handles horizontal padding */
+    }
+
+    .events-hd {
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    /*
+      Grid trick: background=border-color, gap=1px
+      Each cell paints its own background — no nth-child hackery.
+    */
+    .events-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      grid-template-rows: repeat(3, auto);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .event-primary {
+      grid-row: span 3;
+      background: var(--bg);
+      padding: clamp(2rem, 3.5vw, 2.75rem);
+      position: relative;
+    }
+
+    /* Red left-rail accent on the flagship card */
+    .event-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--red);
+    }
+
+    .event-card {
+      background: var(--bg);
+      padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.5rem, 2.5vw, 2rem);
+      transition: background 200ms;
+    }
+    .event-card:hover { background: var(--bg-raised); }
+
+    .event-flag {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: 2px;
+      margin-bottom: 1.1rem;
+    }
+
+    .event-big-num {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin-bottom: 1rem;
+      display: block;
+      /* Push number behind content slightly */
+      font-variation-settings: 'opsz' 144;
+    }
+
+    .event-num {
+      font-family: var(--font-display);
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      display: block;
+      margin-bottom: 0.75rem;
+      font-variation-settings: 'opsz' 144;
+    }
+
+    .event-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 0.65rem;
+    }
+    .event-primary .event-title { font-size: clamp(1.5rem, 2.5vw, 1.8rem); }
+    .event-card .event-title { font-size: 1.05rem; }
+
+    .event-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .event-primary .event-desc { font-size: 1rem; max-width: 42ch; }
+
+    /* =============================================
+       PROJECTS SHOWCASE
+       ============================================= */
+    .projects {
+      padding: var(--sec-v) var(--pad);
+      background: var(--bg-raised);
+      border-top: 1px solid var(--border);
+    }
+
+    .projects-hd {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    .projects-tagline {
+      font-size: 0.875rem;
+      color: var(--text-faint);
+      font-style: italic;
+      flex-shrink: 0;
+    }
+
+    /* Same gap+background border trick */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .proj {
+      background: var(--bg-raised);
+      padding: clamp(1.5rem, 2.5vw, 2rem);
+      transition: background 200ms;
+    }
+    .proj:hover { background: var(--bg); }
+
+    .proj--feat {
+      grid-column: span 2;
+      background: var(--bg-dark);
+    }
+    .proj--feat:hover { background: #212019; }
+
+    .proj-type {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.7rem;
+    }
+
+    .proj-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+    }
+    .proj:not(.proj--feat) .proj-title { font-size: 1.05rem; }
+    .proj--feat .proj-title { font-size: clamp(1.3rem, 2.2vw, 1.6rem); color: var(--bg); }
+
+    .proj-desc {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+    .proj--feat .proj-desc { color: #716e6b; font-size: 0.925rem; max-width: 50ch; }
+
+    /* =============================================
+       JOIN
+       ============================================= */
+    .join {
+      background: var(--bg-dark);
+      padding: var(--sec-v) var(--pad);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle red edge treatment at top */
+    .join::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--red);
+    }
+
+    .join-inner {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem 7rem;
+      align-items: start;
+    }
+
+    .join-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #5e5c59;
+      margin-bottom: 0.75rem;
+    }
+
+    .join-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 5.5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 0.97;
+      letter-spacing: -0.04em;
+      color: var(--bg);
+      margin-bottom: 1.25rem;
+    }
+
+    .join-desc {
+      font-size: 1.05rem;
+      line-height: 1.72;
+      color: #9c9995;
+      max-width: 38ch;
+      margin-bottom: 2.25rem;
+    }
+
+    .join-steps {
+      list-style: none;
+    }
+
+    .join-step {
+      display: flex;
+      gap: 1.1rem;
+      align-items: flex-start;
+      padding: 1.3rem 0;
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .join-step:first-child { padding-top: 0; }
+    .join-step:last-child  { border-bottom: none; padding-bottom: 0; }
+
+    .step-n {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      background: var(--red);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.78rem;
+      border-radius: 2px;
+      margin-top: 0.1rem;
+    }
+
+    .step-body h4 {
+      font-weight: 600;
+      font-size: 0.925rem;
+      color: var(--bg);
+      margin-bottom: 0.2rem;
+      line-height: 1.3;
+    }
+
+    .step-body p {
+      font-size: 0.858rem;
+      color: #6a6764;
+      line-height: 1.6;
+    }
+
+    .step-body a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .step-body a:hover { text-decoration: underline; color: #45b5d5; }
+
+    /* =============================================
+       FOOTER
+       ============================================= */
+    .footer {
+      background: var(--bg-dark);
+      border-top: 1px solid var(--border-dark);
+      padding: 1.75rem var(--pad);
+    }
+
+    .footer-inner {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #3a3835;
+      letter-spacing: -0.01em;
+    }
+    .footer-brand em { font-style: normal; color: #5a2d2d; }
+
+    .footer-copy {
+      font-size: 0.8rem;
+      color: #3a3835;
+    }
+
+    /* =============================================
+       ANIMATIONS (only if motion allowed)
+       ============================================= */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-left  { animation: up 0.5s ease both; }
+      .hero-right { animation: up 0.5s 0.1s ease both; }
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* =============================================
+       RESPONSIVE
+       ============================================= */
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .hero-orbit { opacity: 0.03; }
+      .hero-desc { max-width: none; }
+
+      .events-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .event-primary { grid-row: span 1; }
+
+      .projects-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .proj--feat { grid-column: span 2; }
+
+      .projects-hd {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .join-inner {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+
+      .hero-orbit { display: none; }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      .proj--feat { grid-column: span 1; }
+
+      .hero-stats { gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- NAV -->
+  <header>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-inner">
+        <a href="#" class="nav-brand" aria-label="SDSU AI Club — home">
+          <img
+            src="image.png"
+            alt=""
+            class="nav-logo-img"
+            width="30"
+            height="30"
+            aria-hidden="true"
+          >
+          <span class="nav-name">SDSU <em>AI Club</em></span>
+        </a>
+        <ul class="nav-links" role="list">
+          <li><a href="#what-we-do">What we do</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#join" class="nav-join">Join →</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-h1">
+
+      <!-- Orbital decoration — echoes the club logo motif -->
+      <svg
+        class="hero-orbit"
+        viewBox="0 0 480 480"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <ellipse cx="240" cy="240" rx="226" ry="70"  stroke="white" stroke-width="2"   transform="rotate(0   240 240)"/>
+        <ellipse cx="240" cy="240" rx="226" ry="70"  stroke="white" stroke-width="1.5" transform="rotate(45  240 240)"/>
+        <ellipse cx="240" cy="240" rx="226" ry="70"  stroke="white" stroke-width="1.5" transform="rotate(90  240 240)"/>
+        <ellipse cx="240" cy="240" rx="226" ry="70"  stroke="white" stroke-width="1.5" transform="rotate(135 240 240)"/>
+        <ellipse cx="240" cy="240" rx="195" ry="52"  stroke="white" stroke-width="1"   transform="rotate(22.5  240 240)"/>
+        <ellipse cx="240" cy="240" rx="195" ry="52"  stroke="white" stroke-width="1"   transform="rotate(67.5  240 240)"/>
+        <ellipse cx="240" cy="240" rx="195" ry="52"  stroke="white" stroke-width="1"   transform="rotate(112.5 240 240)"/>
+        <ellipse cx="240" cy="240" rx="195" ry="52"  stroke="white" stroke-width="1"   transform="rotate(157.5 240 240)"/>
+        <circle cx="240" cy="240" r="20" fill="white"/>
+      </svg>
+
+      <div class="hero-inner">
+        <div class="hero-left">
+          <p class="hero-eyebrow">San Diego State University</p>
+          <h1 class="hero-headline" id="hero-h1">
+            Build <em>cool</em><br>
+            things<br>
+            with AI.
+          </h1>
+        </div>
+
+        <div class="hero-right">
+          <p class="hero-desc">
+            Open to every major and every year. We run semester-long projects, hands-on workshops, and bring in people actually working in AI — no background required to show up.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#join" class="btn btn-red">Join our Discord</a>
+            <a href="#projects" class="btn btn-ghost">
+              See what we've built
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+                <path d="M2 6.5h9M6.5 2l4.5 4.5L6.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero-stats" aria-label="Club at a glance">
+            <div>
+              <span class="stat-num">4</span>
+              <span class="stat-label">Semesters</span>
+            </div>
+            <div>
+              <span class="stat-num">12+</span>
+              <span class="stat-label">Projects shipped</span>
+            </div>
+            <div>
+              <span class="stat-num">Any</span>
+              <span class="stat-label">Major welcome</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section class="events" id="what-we-do" aria-labelledby="events-h2">
+      <div class="wrap">
+        <div class="events-hd">
+          <p class="eyebrow">What we do</p>
+          <h2 class="sh" id="events-h2">Four ways to show up</h2>
+          <p class="sub">Pick one, come to all of them, or rotate. Low-pressure by design.</p>
+        </div>
+
+        <div class="events-grid">
+
+          <!-- Flagship card — spans all 3 rows on left -->
+          <article class="event-primary">
+            <span class="event-flag">Flagship</span>
+            <span class="event-big-num" aria-hidden="true">01</span>
+            <h3 class="event-title">Semester Projects</h3>
+            <p class="event-desc">
+              Build something real over 12 weeks with a small team. Past projects include a RAG pipeline on SDSU course syllabi, a fine-tuned vision model for campus wayfinding, and an LLM-powered study assistant. You bring the curiosity — we figure out the rest together.
+            </p>
+          </article>
+
+          <!-- Three side cards auto-fill column 2 -->
+          <article class="event-card">
+            <span class="event-num" aria-hidden="true">02</span>
+            <h3 class="event-title">Workshops</h3>
+            <p class="event-desc">Hands-on sessions on specific topics — embeddings, fine-tuning, prompt engineering. Two hours, bring your laptop, follow along.</p>
+          </article>
+
+          <article class="event-card">
+            <span class="event-num" aria-hidden="true">03</span>
+            <h3 class="event-title">Guest Speakers</h3>
+            <p class="event-desc">Practitioners talk about AI as it actually exists at work — production systems, real tradeoffs, the parts that don't make it to YouTube.</p>
+          </article>
+
+          <article class="event-card">
+            <span class="event-num" aria-hidden="true">04</span>
+            <h3 class="event-title">Work Sessions</h3>
+            <p class="event-desc">Bring your laptop, work on whatever. A room full of people quietly doing AI things. Library or ENS, Sundays at 2pm.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="projects" id="projects" aria-labelledby="projects-h2">
+      <div class="wrap">
+        <div class="projects-hd">
+          <div>
+            <p class="eyebrow">What we've built</p>
+            <h2 class="sh" id="projects-h2">Past projects &amp; workshops</h2>
+          </div>
+          <p class="projects-tagline">Real work from real students.</p>
+        </div>
+
+        <div class="projects-grid">
+
+          <!-- Featured: spans 2 of 3 columns -->
+          <article class="proj proj--feat">
+            <span class="proj-type">Semester Project — Fall 2024</span>
+            <h3 class="proj-title">RAG Pipeline on SDSU Course Syllabi</h3>
+            <p class="proj-desc">
+              Ingested every publicly available SDSU syllabus, chunked and embedded them, and built a Q&amp;A interface that answers "which courses cover neural networks?" — outperformed Google for on-campus curriculum search.
+            </p>
+          </article>
+
+          <article class="proj">
+            <span class="proj-type">Semester Project — Spring 2024</span>
+            <h3 class="proj-title">Campus Wayfinding with Fine-Tuned Vision</h3>
+            <p class="proj-desc">Fine-tuned a vision model on SDSU building photos, deployed as a web app. Used by ~200 students during finals week.</p>
+          </article>
+
+          <article class="proj">
+            <span class="proj-type">Workshop</span>
+            <h3 class="proj-title">Intro to Embeddings</h3>
+            <p class="proj-desc">What they are, why they matter, built a semantic search demo from scratch. 40 attendees, zero prerequisites, everyone left with working code.</p>
+          </article>
+
+          <article class="proj">
+            <span class="proj-type">Workshop</span>
+            <h3 class="proj-title">Building Your First Agent</h3>
+            <p class="proj-desc">Tool use, function calling, chain-of-thought — built an agent that can search and summarize. Everyone left with code that ran.</p>
+          </article>
+
+          <article class="proj">
+            <span class="proj-type">Semester Project — Fall 2023</span>
+            <h3 class="proj-title">Reddit Sentiment Tracker for SDSU Events</h3>
+            <p class="proj-desc">Classified r/SDSU posts by event and surfaced student sentiment in a live dashboard. Used by one student org to monitor event reception.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- JOIN -->
+    <section class="join" id="join" aria-labelledby="join-h2">
+      <div class="join-inner">
+
+        <div class="join-left">
+          <p class="join-eyebrow">Get involved</p>
+          <h2 class="join-headline" id="join-h2">
+            Come<br>say hi.
+          </h2>
+          <p class="join-desc">
+            No application. No prerequisites. No required commitment. Show up once and see if it sticks — most people do.
+          </p>
+          <a href="#" class="btn btn-red">Join our Discord</a>
+        </div>
+
+        <ol class="join-steps" aria-label="How to get involved">
+          <li class="join-step">
+            <div class="step-n" aria-hidden="true">1</div>
+            <div class="step-body">
+              <h4>Join the Discord</h4>
+              <p>That's where everything happens — announcements, project channels, resource drops. <a href="#">discord.gg/sdsuai</a></p>
+            </div>
+          </li>
+          <li class="join-step">
+            <div class="step-n" aria-hidden="true">2</div>
+            <div class="step-body">
+              <h4>Come to a meeting</h4>
+              <p>Every other Wednesday at 6pm in ENS 280. Exact dates in the Discord. Come once to get the vibe.</p>
+            </div>
+          </li>
+          <li class="join-step">
+            <div class="step-n" aria-hidden="true">3</div>
+            <div class="step-body">
+              <h4>Find a project or pitch one</h4>
+              <p>Browse open projects in <code style="font-size:0.8em; color:#9c9995;">#projects-board</code> and ask to join, or pitch your own at the semester kickoff.</p>
+            </div>
+          </li>
+          <li class="join-step">
+            <div class="step-n" aria-hidden="true">4</div>
+            <div class="step-body">
+              <h4>Show up to a work session</h4>
+              <p>Love Library room 302, Sundays 2pm. No agenda — just people building things and helping each other debug.</p>
+            </div>
+          </li>
+        </ol>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-brand">SDSU <em>AI Club</em></span>
+      <p class="footer-copy">San Diego State University &mdash; Open to all students and faculty</p>
+    </div>
+  </footer>
+
+</body>
+</html>

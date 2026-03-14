@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDSU AI Club</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #e9e8e6;
+      --red:     #c02132;
+      --blue:    #2596be;
+      --dark:    #1a1a1a;
+      --mid:     #444;
+      --light:   #f5f4f2;
+      --border:  #d4d3d1;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 56px;
+    }
+
+    .nav-logo {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      color: var(--dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-logo span {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--mid);
+      font-size: 0.9rem;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--red); }
+
+    .nav-cta {
+      background: var(--red);
+      color: #fff !important;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: opacity 0.15s !important;
+    }
+
+    .nav-cta:hover { opacity: 0.88; color: #fff !important; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 7rem 2rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2.4rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--dark);
+    }
+
+    .hero-text h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .hero-text p {
+      margin-top: 1.25rem;
+      font-size: 1.1rem;
+      color: var(--mid);
+      max-width: 38ch;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.1s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* hero visual */
+    .hero-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .hero-card {
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+      color: var(--mid);
+    }
+
+    .hero-card:nth-child(1) { grid-column: span 2; }
+    .hero-card:nth-child(3) { grid-column: span 2; }
+
+    .hero-card .card-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+    }
+
+    .tag-red   { background: #fce8ea; color: var(--red); }
+    .tag-blue  { background: #e0f2fb; color: var(--blue); }
+    .tag-grey  { background: var(--border); color: var(--mid); }
+
+    .hero-card strong {
+      display: block;
+      color: var(--dark);
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-stat {
+      margin-top: 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    /* ── SECTION SHELL ── */
+    section {
+      padding: 5rem 2rem;
+    }
+
+    .section-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--dark);
+      line-height: 1.2;
+    }
+
+    .section-sub {
+      margin-top: 0.75rem;
+      font-size: 1.05rem;
+      color: var(--mid);
+      max-width: 55ch;
+    }
+
+    /* ── WHAT WE DO ── */
+    #what { background: var(--light); }
+
+    .events-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .event-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 1.5rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .event-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+
+    .event-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .icon-red  { background: #fce8ea; }
+    .icon-blue { background: #e0f2fb; }
+    .icon-grey { background: var(--border); }
+
+    .event-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-card p {
+      font-size: 0.875rem;
+      color: var(--mid);
+      line-height: 1.55;
+    }
+
+    .event-freq {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    /* ── PROJECTS ── */
+    .projects-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .project-card {
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+
+    .project-thumb {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb-red  { background: #fce8ea; }
+    .thumb-blue { background: #e0f2fb; }
+    .thumb-dark { background: #1a1a1a; }
+
+    .project-body { padding: 1.25rem; }
+
+    .project-meta {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-red  { background: #fce8ea; color: var(--red); }
+    .pill-blue { background: #e0f2fb; color: var(--blue); }
+    .pill-dark { background: #e5e4e2; color: var(--mid); }
+
+    .project-body h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .project-body p {
+      font-size: 0.845rem;
+      color: var(--mid);
+      line-height: 1.55;
+    }
+
+    /* ── WORKSHOPS ROW ── */
+    .workshops-row {
+      margin-top: 2rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .workshop-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .workshop-chip span:first-child { font-size: 1rem; }
+
+    /* ── JOIN ── */
+    #join { background: var(--light); }
+
+    .join-layout {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-text strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .step-text p {
+      font-size: 0.85rem;
+      color: var(--mid);
+    }
+
+    .join-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .join-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .join-card p {
+      font-size: 0.9rem;
+      color: var(--mid);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group { margin-bottom: 0.9rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--mid);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--light);
+      font-size: 0.9rem;
+      color: var(--dark);
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--blue); }
+
+    .form-submit {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      font-family: inherit;
+    }
+
+    .form-submit:hover { opacity: 0.88; }
+
+    .join-note {
+      margin-top: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--mid);
+      text-align: center;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 960px;
+      margin: 0 auto;
+      font-size: 0.82rem;
+      color: var(--mid);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    footer a { color: var(--mid); text-decoration: none; }
+    footer a:hover { color: var(--red); }
+
+    .footer-links { display: flex; gap: 1.25rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 4rem 1.25rem 3rem;
+        gap: 2rem;
+      }
+
+      .hero-visual { display: none; }
+
+      section { padding: 3.5rem 1.25rem; }
+
+      .join-layout { grid-template-columns: 1fr; }
+
+      footer { justify-content: center; text-align: center; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-logo" href="#">
+    <span></span>
+    SDSU AI Club
+  </a>
+  <ul class="nav-links">
+    <li><a href="#what">What We Do</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#join" class="nav-cta">Join Us</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-text">
+    <h1>Build cool stuff<br>with <em>AI</em> at SDSU.</h1>
+    <p>No experience required. Just curiosity. We're a community of students and faculty exploring AI together — through projects, workshops, and a lot of good conversation.</p>
+    <div class="hero-actions">
+      <a href="#join" class="btn btn-primary">Get Involved →</a>
+      <a href="#what" class="btn btn-secondary">See What We Do</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="card-tag tag-red">Spring 2025 Project</div>
+      <strong>Campus Event Recommender</strong>
+      NLP model that suggests SDSU events based on student interests.
+    </div>
+    <div class="hero-card">
+      <div class="card-tag tag-blue">Workshop</div>
+      <strong>Intro to LLMs</strong>
+      <div class="hero-stat">42</div>
+      attendees
+    </div>
+    <div class="hero-card">
+      <div class="card-tag tag-grey">Members</div>
+      <div class="hero-stat">120+</div>
+      students &amp; faculty
+    </div>
+    <div class="hero-card">
+      <div class="card-tag tag-red">Fall 2024 Project</div>
+      <strong>StudyBuddy AI</strong>
+      Flashcard generator trained on SDSU course materials.
+    </div>
+  </div>
+</div>
+
+<!-- ── WHAT WE DO ── -->
+<section id="what">
+  <div class="section-inner">
+    <span class="section-label">What We Do</span>
+    <h2 class="section-title">Something for everyone.</h2>
+    <p class="section-sub">Whether you want to build, learn, or just hang out with people who are into AI, we've got a spot for you.</p>
+
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-icon icon-red">🛠</div>
+        <h3>Semester Projects</h3>
+        <p>Team up to build a real AI project over the course of a semester. Past teams have shipped everything from chatbots to computer vision apps. Beginners welcome.</p>
+        <div class="event-freq">↻ Each semester</div>
+      </div>
+
+      <div class="event-card">
+        <div class="event-icon icon-blue">📖</div>
+        <h3>Workshops</h3>
+        <p>Hands-on sessions covering the tools and concepts that matter right now — prompt engineering, fine-tuning, RAG pipelines, Python basics, and more.</p>
+        <div class="event-freq">↻ 2–3× per month</div>
+      </div>
+
+      <div class="event-card">
+        <div class="event-icon icon-red">🎤</div>
+        <h3>Guest Speakers</h3>
+        <p>Researchers, engineers, and founders come to share what they're working on. Q&amp;A is always open — no question is too basic.</p>
+        <div class="event-freq">↻ Monthly</div>
+      </div>
+
+      <div class="event-card">
+        <div class="event-icon icon-grey">☕</div>
+        <h3>Work Sessions</h3>
+        <p>Casual drop-in hangouts to work on your own stuff alongside other members. Bring a laptop, a project, or just curiosity. Snacks provided.</p>
+        <div class="event-freq">↻ Weekly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS & WORKSHOPS ── -->
+<section id="projects">
+  <div class="section-inner">
+    <span class="section-label">Past Work</span>
+    <h2 class="section-title">What we've built.</h2>
+    <p class="section-sub">A sample of projects and workshops from the last couple semesters.</p>
+
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-thumb thumb-blue">🗺</div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="pill pill-blue">Project</span>
+            <span class="pill pill-dark">Spring 2025</span>
+          </div>
+          <h3>Campus Event Recommender</h3>
+          <p>An NLP-powered web app that ingests SDSU's event calendar and recommends events to students based on a short interest survey.</p>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-thumb thumb-red">📚</div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="pill pill-red">Project</span>
+            <span class="pill pill-dark">Fall 2024</span>
+          </div>
+          <h3>StudyBuddy AI</h3>
+          <p>A flashcard and quiz generator that lets students paste lecture notes and get practice questions back instantly, powered by an open-source LLM.</p>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-thumb thumb-dark">👁</div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="pill pill-blue">Project</span>
+            <span class="pill pill-dark">Spring 2024</span>
+          </div>
+          <h3>Real-Time Sign Language Translator</h3>
+          <p>A computer vision project using MediaPipe and a custom classifier to translate ASL hand signs into text via webcam.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 3rem;">
+      <span class="section-label">Recent Workshops</span>
+      <div class="workshops-row">
+        <div class="workshop-chip"><span>🤖</span> Intro to Large Language Models</div>
+        <div class="workshop-chip"><span>🐍</span> Python for AI Beginners</div>
+        <div class="workshop-chip"><span>🔍</span> Building a RAG Pipeline</div>
+        <div class="workshop-chip"><span>🎨</span> Image Generation with Diffusion Models</div>
+        <div class="workshop-chip"><span>⚡</span> Prompt Engineering 101</div>
+        <div class="workshop-chip"><span>📊</span> Fine-Tuning on Your Own Data</div>
+        <div class="workshop-chip"><span>🔗</span> LangChain in 60 Minutes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── JOIN ── -->
+<section id="join">
+  <div class="section-inner">
+    <span class="section-label">Get Involved</span>
+    <h2 class="section-title">Come say hi.</h2>
+    <p class="section-sub">Membership is free and open to all SDSU students and faculty. No experience with AI required — just show up.</p>
+
+    <div class="join-layout">
+      <div>
+        <ul class="steps-list">
+          <li class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <strong>Fill out the interest form</strong>
+              <p>Takes about 30 seconds. We'll add you to our mailing list and Discord.</p>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <strong>Join the Discord</strong>
+              <p>That's where everything happens — announcements, event reminders, and just chatting about AI stuff.</p>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <strong>Come to a meeting</strong>
+              <p>Meetings are held weekly in the Computer Science building. Check Discord for the current room and time.</p>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-num">4</div>
+            <div class="step-text">
+              <strong>Jump into a project (optional)</strong>
+              <p>At the start of each semester we form project teams. No pressure — plenty of members just come to workshops and hang out.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="join-card">
+        <h3>Stay in the loop</h3>
+        <p>Drop your email and we'll send you meeting times, workshop announcements, and nothing else.</p>
+
+        <form onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label for="email">SDSU Email</label>
+            <input type="email" id="email" placeholder="you@sdsu.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="year">Year</label>
+            <select id="year">
+              <option value="">Select…</option>
+              <option>Freshman</option>
+              <option>Sophomore</option>
+              <option>Junior</option>
+              <option>Senior</option>
+              <option>Graduate Student</option>
+              <option>Faculty / Staff</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="interest">What interests you most?</label>
+            <select id="interest">
+              <option value="">Select…</option>
+              <option>Semester projects</option>
+              <option>Workshops &amp; learning</option>
+              <option>Guest speakers</option>
+              <option>Casual work sessions</option>
+              <option>All of the above</option>
+            </select>
+          </div>
+          <button type="submit" class="form-submit">Count Me In</button>
+        </form>
+        <p class="join-note">We'll never share your info. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>© 2025 SDSU AI Club · San Diego State University</span>
+  <div class="footer-links">
+    <a href="#">Discord</a>
+    <a href="#">Instagram</a>
+    <a href="#">Email Us</a>
+  </div>
+</footer>
+
+<script>
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'You\'re on the list! 🎉';
+    btn.style.background = '#2596be';
+    btn.disabled = true;
+  }
+</script>
+
+</body>
+</html>

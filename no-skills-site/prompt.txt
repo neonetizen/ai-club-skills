@@ -1,0 +1,17 @@
+Build the homepage for the SDSU AI Club website.
+
+The club runs semester-long projects, workshops, guest speaker events, and casual
+social work-time sessions. It's open to all SDSU students and faculty — casual and
+approachable, not academic or intimidating.
+
+The page should include:
+- A hero section
+- What we do (the four event types)
+- Past projects & workshops showcase
+- How to join / get involved
+
+Use the club's brand colors: light grey background #e9e8e6, red accent #c02132,
+blue accent #2596be. Single HTML file output.
+
+Do not use any external references, skills, or guidelines. Build this purely
+from your base knowledge. Do not search for design inspiration or best practices.
